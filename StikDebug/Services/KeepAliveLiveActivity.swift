@@ -65,13 +65,13 @@ enum KeepAliveLiveActivity {
             let content = self.content
             let work = content.state.work
             guard let detail = content.state.detail ?? work.detail else { return }
+            let alert = AlertConfiguration(title: "\(work.title)", body: "\(detail)", sound: .default)
             let timestamp = Date.now
             Task {
                 if #available(iOS 17.2, *) {
-                    let alert = AlertConfiguration(title: "\(work.title)", body: "\(detail)", sound: .default)
                     await activity.update(content, alertConfiguration: alert, timestamp: timestamp)
                 } else {
-                    await activity.update(content, timestamp: timestamp)
+                    await activity.update(content, alertConfiguration: alert)
                 }
             }
         }
@@ -141,8 +141,7 @@ enum KeepAliveLiveActivity {
                               routeProgress: routeProgress, routeMetrics: routeMetrics)
         session.content = content
         guard let activity = session.activity else { return }
-        let timestamp = Date.now
-        Task { await activity.update(content, timestamp: timestamp) }
+        Task { await activity.update(content) }
     }
 
     @discardableResult
@@ -150,13 +149,13 @@ enum KeepAliveLiveActivity {
         guard let activity = activity?.finish() else { return nil }
         if let completion, completion.isComplete, let alertBody = completion.detail, isEnabled {
             let finalContent = content(for: completion, detail: detail)
+            let alert = AlertConfiguration(title: "\(completion.title)", body: "\(alertBody)", sound: .default)
             let timestamp = Date.now
             return Task {
                 if #available(iOS 17.2, *) {
-                    let alert = AlertConfiguration(title: "\(completion.title)", body: "\(alertBody)", sound: .default)
                     await activity.update(finalContent, alertConfiguration: alert, timestamp: timestamp)
                 } else {
-                    await activity.update(finalContent, timestamp: timestamp)
+                    await activity.update(finalContent, alertConfiguration: alert)
                 }
                 try? await Task.sleep(for: .seconds(4))
                 await activity.end(finalContent, dismissalPolicy: .after(.now.addingTimeInterval(20)))
