@@ -48,7 +48,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             SWIFT_OPTIMIZATION_LEVEL="-Onone" \
-            IPHONEOS_DEPLOYMENT_TARGET=17.4
+            IPHONEOS_DEPLOYMENT_TARGET=16.4
 
       - name: 4. Package .app into .ipa
         run: |
@@ -95,6 +95,7 @@ jobs:
         with:
           name: ${{ steps.version.outputs.version }}
           tag_name: ${{ github.ref_name }}
+          tag: ${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
           files: StikDebug-${{ steps.version.outputs.version }}.ipa
           generate_release_notes: false
